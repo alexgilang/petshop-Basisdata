@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profil - Petshop Customer</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="sidebar">
+        <div class="logo">
+          <h2><i class="fas fa-paw"></i> Petshop</h2>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+            </li>
+            <li>
+              <a href="customer-produk.html"
+                ><i class="fas fa-shopping-bag"></i> Belanja Produk</a
+              >
+            </li>
+            <li>
+              <a href="customer-layanan.html"
+                ><i class="fas fa-concierge-bell"></i> Layanan</a
+              >
+            </li>
+            <li>
+              <a href="customer-profile.html" class="active"
+                ><i class="fas fa-user"></i> Profil Saya</a
+              >
+            </li>
+            <li>
+              <a href="customer-riwayat.html"
+                ><i class="fas fa-history"></i> Riwayat Belanja</a
+              >
+            </li>
+            <li>
+              <a href="#" onclick="logout()"
+                ><i class="fas fa-sign-out-alt"></i> Logout</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="main-content">
+        <header>
+          <div class="header-left">
+            <h1>Profil Saya</h1>
+            <p class="role-badge customer">Customer</p>
+          </div>
+          <div class="header-right">
+            <div class="user-info">
+              <span id="userRole">Customer</span>
+              <div class="avatar">
+                <i class="fas fa-user"></i>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Konten profil customer -->
+        <div class="content-section">
+          <div class="profile-card">
+            <h3><i class="fas fa-user-circle"></i> Informasi Akun</h3>
+            <div class="profile-info">
+              <div class="info-item">
+                <label>Email:</label>
+                <span id="userEmail">Loading...</span>
+              </div>
+              <div class="info-item">
+                <label>Nama:</label>
+                <span id="userName">Loading...</span>
+              </div>
+              <div class="info-item">
+                <label>No HP:</label>
+                <span id="userPhone">Loading...</span>
+              </div>
+              <div class="info-item">
+                <label>Alamat:</label>
+                <span id="userAddress">Loading...</span>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="editProfile()">
+              <i class="fas fa-edit"></i> Edit Profil
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Cek role customer
+      const role = localStorage.getItem("role");
+      if (!role || role !== "customer") {
+        alert("Hanya customer yang dapat mengakses halaman ini");
+        window.location.href = "index.html";
+      }
+
+      function logout() {
+        localStorage.clear();
+        window.location.href = "login.html";
+      }
+
+      // Load profil customer
+      async function loadProfile() {
+        const token = localStorage.getItem("token");
+        const response = await fetch(
+          "http://localhost:8080/api/customer/profile",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          // Tampilkan data profil
+        }
+      }
+    </script>
+  </body>
+</html>

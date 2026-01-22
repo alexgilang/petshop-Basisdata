@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transaksi - Petshop Kasir</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="sidebar">
+        <div class="logo">
+          <h2><i class="fas fa-paw"></i> Petshop Kasir</h2>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+            </li>
+            <li>
+              <a href="kasir-transaksi.html" class="active"
+                ><i class="fas fa-shopping-cart"></i> Transaksi Baru</a
+              >
+            </li>
+            <li>
+              <a href="kasir-pelanggan.html"
+                ><i class="fas fa-users"></i> Data Pelanggan</a
+              >
+            </li>
+            <li>
+              <a href="kasir-produk.html"
+                ><i class="fas fa-box"></i> Daftar Produk</a
+              >
+            </li>
+            <li>
+              <a href="kasir-layanan.html"
+                ><i class="fas fa-concierge-bell"></i> Daftar Layanan</a
+              >
+            </li>
+            <li>
+              <a href="#" onclick="logout()"
+                ><i class="fas fa-sign-out-alt"></i> Logout</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="main-content">
+        <header>
+          <div class="header-left">
+            <h1>Transaksi Baru</h1>
+            <p class="role-badge kasir">Kasir</p>
+          </div>
+          <div class="header-right">
+            <div class="user-info">
+              <span id="userRole">Kasir</span>
+              <div class="avatar">
+                <i class="fas fa-user"></i>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Konten transaksi kasir -->
+        <div class="content-section">
+          <!-- Sama seperti transaksi.html sebelumnya, tapi tanpa fitur admin -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Cek role kasir
+      const role = localStorage.getItem("role");
+      if (!role || (role !== "kasir" && role !== "admin")) {
+        alert("Hanya kasir yang dapat mengakses halaman ini");
+        window.location.href = "index.html";
+      }
+
+      function logout() {
+        localStorage.clear();
+        window.location.href = "login.html";
+      }
+    </script>
+  </body>
+</html>

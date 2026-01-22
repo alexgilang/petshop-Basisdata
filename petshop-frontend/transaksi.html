@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transaksi - Petshop Management</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="sidebar">
+        <div class="logo">
+          <h2><i class="fas fa-paw"></i> Petshop</h2>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+            </li>
+            <li>
+              <a href="transaksi.html" class="active"
+                ><i class="fas fa-shopping-cart"></i> Transaksi</a
+              >
+            </li>
+            <li>
+              <a href="produk.html"><i class="fas fa-box"></i> Produk</a>
+            </li>
+            <li>
+              <a href="layanan.html"
+                ><i class="fas fa-concierge-bell"></i> Layanan</a
+              >
+            </li>
+            <li>
+              <a href="pelanggan.html"
+                ><i class="fas fa-users"></i> Pelanggan</a
+              >
+            </li>
+            <li>
+              <a href="hewan.html"><i class="fas fa-dog"></i> Hewan</a>
+            </li>
+            <li>
+              <a href="laporan.html"
+                ><i class="fas fa-chart-bar"></i> Laporan</a
+              >
+            </li>
+            <li>
+              <a href="#" id="logoutBtn"
+                ><i class="fas fa-sign-out-alt"></i> Logout</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="main-content">
+        <header>
+          <div class="header-left">
+            <h1>Transaksi Baru</h1>
+          </div>
+          <div class="header-right">
+            <div class="user-info">
+              <span id="userRole">Admin</span>
+              <div class="avatar">
+                <i class="fas fa-user"></i>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="content-section">
+          <div class="transaksi-container">
+            <!-- Left: Form Transaksi -->
+            <div class="transaksi-form">
+              <h3><i class="fas fa-edit"></i> Data Transaksi</h3>
+
+              <div class="form-group">
+                <label for="pelanggan"
+                  ><i class="fas fa-user"></i> Pelanggan</label
+                >
+                <select id="pelanggan" required>
+                  <option value="">Pilih Pelanggan</option>
+                </select>
+              </div>
+
+              <!-- Produk Section -->
+              <div class="section-card">
+                <h4><i class="fas fa-box"></i> Produk</h4>
+                <div class="form-row">
+                  <div class="form-group">
+                    <select id="produkSelect">
+                      <option value="">Pilih Produk</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <input
+                      type="number"
+                      id="produkQty"
+                      placeholder="Qty"
+                      min="1"
+                      value="1"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="addProduk()"
+                  >
+                    <i class="fas fa-plus"></i> Tambah
+                  </button>
+                </div>
+
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Produk</th>
+                      <th>Qty</th>
+                      <th>Harga</th>
+                      <th>Subtotal</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="produkTableBody"></tbody>
+                </table>
+              </div>
+
+              <!-- Layanan Section -->
+              <div class="section-card">
+                <h4><i class="fas fa-concierge-bell"></i> Layanan</h4>
+                <div class="form-row">
+                  <div class="form-group">
+                    <select id="layananSelect">
+                      <option value="">Pilih Layanan</option>
+                    </select>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="addLayanan()"
+                  >
+                    <i class="fas fa-plus"></i> Tambah
+                  </button>
+                </div>
+
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Layanan</th>
+                      <th>Harga</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="layananTableBody"></tbody>
+                </table>
+              </div>
+
+              <div class="total-section">
+                <h3>Total: <span id="totalHarga">Rp 0</span></h3>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-success btn-block"
+                onclick="prosesTransaksi()"
+              >
+                <i class="fas fa-check"></i> Proses Transaksi
+              </button>
+            </div>
+
+            <!-- Right: Cart Summary -->
+            <div class="cart-summary">
+              <h3><i class="fas fa-receipt"></i> Ringkasan</h3>
+              <div class="summary-card">
+                <div class="summary-item">
+                  <span>Tanggal:</span>
+                  <span id="summaryDate"></span>
+                </div>
+                <div class="summary-item">
+                  <span>Pelanggan:</span>
+                  <span id="summaryPelanggan">-</span>
+                </div>
+                <hr />
+
+                <h4>Detail Pembelian:</h4>
+                <div id="summaryDetails"></div>
+
+                <hr />
+                <div class="summary-total">
+                  <span>TOTAL:</span>
+                  <span id="summaryTotal">Rp 0</span>
+                </div>
+              </div>
+
+              <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <p>
+                  Pastikan semua data sudah benar sebelum melakukan transaksi.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+      checkLogin();
+      document.getElementById("userRole").textContent =
+        localStorage.getItem("role") || "User";
+
+      // Load data on page load
+      document.addEventListener("DOMContentLoaded", async function () {
+        await loadPelanggan();
+        await loadProduk();
+        await loadLayanan();
+        updateSummaryDate();
+
+        // Logout button
+        document
+          .getElementById("logoutBtn")
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            localStorage.removeItem("token");
+            localStorage.removeItem("role");
+            window.location.href = "login.html";
+          });
+      });
+
+      let selectedProduk = [];
+      let selectedLayanan = [];
+      let total = 0;
+
+      function updateSummaryDate() {
+        const now = new Date();
+        document.getElementById("summaryDate").textContent =
+          now.toLocaleDateString("id-ID", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          }) +
+          " " +
+          now.toLocaleTimeString("id-ID");
+      }
+
+      async function loadPelanggan() {
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch("http://localhost:8080/api/pelanggan", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            const select = document.getElementById("pelanggan");
+            select.innerHTML = '<option value="">Pilih Pelanggan</option>';
+
+            data.data.forEach((pelanggan) => {
+              const option = document.createElement("option");
+              option.value = pelanggan.id_pelanggan;
+              option.textContent = `${pelanggan.nama_pelanggan} (${pelanggan.no_hp})`;
+              select.appendChild(option);
+            });
+          }
+        } catch (error) {
+          console.error("Error loading pelanggan:", error);
+        }
+      }
+
+      async function loadProduk() {
+        try {
+          const response = await fetch("http://localhost:8080/api/produk");
+          if (response.ok) {
+            const data = await response.json();
+            const select = document.getElementById("produkSelect");
+            select.innerHTML = '<option value="">Pilih Produk</option>';
+
+            data.data.forEach((produk) => {
+              if (produk.stok > 0) {
+                const option = document.createElement("option");
+                option.value = produk.id;
+                option.textContent = `${
+                  produk.nama
+                } - Rp ${produk.harga.toLocaleString("id-ID")} (Stok: ${
+                  produk.stok
+                })`;
+                option.dataset.harga = produk.harga;
+                option.dataset.nama = produk.nama;
+                select.appendChild(option);
+              }
+            });
+          }
+        } catch (error) {
+          console.error("Error loading produk:", error);
+        }
+      }
+
+      async function loadLayanan() {
+        try {
+          const response = await fetch("http://localhost:8080/api/layanan");
+          if (response.ok) {
+            const data = await response.json();
+            const select = document.getElementById("layananSelect");
+            select.innerHTML = '<option value="">Pilih Layanan</option>';
+
+            data.data.forEach((layanan) => {
+              const option = document.createElement("option");
+              option.value = layanan.id;
+              option.textContent = `${
+                layanan.nama
+              } - Rp ${layanan.harga.toLocaleString("id-ID")}`;
+              option.dataset.harga = layanan.harga;
+              option.dataset.nama = layanan.nama;
+              select.appendChild(option);
+            });
+          }
+        } catch (error) {
+          console.error("Error loading layanan:", error);
+        }
+      }
+
+      function addProduk() {
+        const select = document.getElementById("produkSelect");
+        const qtyInput = document.getElementById("produkQty");
+        const selectedOption = select.options[select.selectedIndex];
+
+        if (
+          !selectedOption.value ||
+          !qtyInput.value ||
+          parseInt(qtyInput.value) < 1
+        ) {
+          alert("Pilih produk dan masukkan jumlah yang valid");
+          return;
+        }
+
+        const produkId = parseInt(selectedOption.value);
+        const qty = parseInt(qtyInput.value);
+        const harga = parseFloat(selectedOption.dataset.harga);
+        const nama = selectedOption.dataset.nama;
+        const subtotal = harga * qty;
+
+        // Check if product already in cart
+        const existingIndex = selectedProduk.findIndex(
+          (p) => p.id === produkId
+        );
+        if (existingIndex > -1) {
+          selectedProduk[existingIndex].qty += qty;
+          selectedProduk[existingIndex].subtotal =
+            selectedProduk[existingIndex].qty * harga;
+        } else {
+          selectedProduk.push({
+            id: produkId,
+            nama: nama,
+            harga: harga,
+            qty: qty,
+            subtotal: subtotal,
+          });
+        }
+
+        updateProdukTable();
+        updateTotal();
+        qtyInput.value = 1;
+      }
+
+      function addLayanan() {
+        const select = document.getElementById("layananSelect");
+        const selectedOption = select.options[select.selectedIndex];
+
+        if (!selectedOption.value) {
+          alert("Pilih layanan terlebih dahulu");
+          return;
+        }
+
+        const layananId = parseInt(selectedOption.value);
+        const harga = parseInt(selectedOption.dataset.harga);
+        const nama = selectedOption.dataset.nama;
+
+        // Check if service already in cart
+        const existingIndex = selectedLayanan.findIndex(
+          (l) => l.id === layananId
+        );
+        if (existingIndex === -1) {
+          selectedLayanan.push({
+            id: layananId,
+            nama: nama,
+            harga: harga,
+          });
+
+          updateLayananTable();
+          updateTotal();
+        } else {
+          alert("Layanan sudah ditambahkan");
+        }
+      }
+
+      function updateProdukTable() {
+        const tbody = document.getElementById("produkTableBody");
+        tbody.innerHTML = "";
+
+        selectedProduk.forEach((produk, index) => {
+          const row = tbody.insertRow();
+          row.innerHTML = `
+                    <td>${produk.nama}</td>
+                    <td>${produk.qty}</td>
+                    <td>Rp ${produk.harga.toLocaleString("id-ID")}</td>
+                    <td>Rp ${produk.subtotal.toLocaleString("id-ID")}</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" onclick="removeProduk(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+        });
+      }
+
+      function updateLayananTable() {
+        const tbody = document.getElementById("layananTableBody");
+        tbody.innerHTML = "";
+
+        selectedLayanan.forEach((layanan, index) => {
+          const row = tbody.insertRow();
+          row.innerHTML = `
+                    <td>${layanan.nama}</td>
+                    <td>Rp ${layanan.harga.toLocaleString("id-ID")}</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" onclick="removeLayanan(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+        });
+      }
+
+      function removeProduk(index) {
+        selectedProduk.splice(index, 1);
+        updateProdukTable();
+        updateTotal();
+      }
+
+      function removeLayanan(index) {
+        selectedLayanan.splice(index, 1);
+        updateLayananTable();
+        updateTotal();
+      }
+
+      function updateTotal() {
+        total = 0;
+
+        // Sum produk subtotals
+        selectedProduk.forEach((p) => {
+          total += p.subtotal;
+        });
+
+        // Sum layanan prices
+        selectedLayanan.forEach((l) => {
+          total += l.harga;
+        });
+
+        document.getElementById(
+          "totalHarga"
+        ).textContent = `Rp ${total.toLocaleString("id-ID")}`;
+        document.getElementById(
+          "summaryTotal"
+        ).textContent = `Rp ${total.toLocaleString("id-ID")}`;
+
+        // Update summary
+        updateSummary();
+      }
+
+      function updateSummary() {
+        const pelangganSelect = document.getElementById("pelanggan");
+        const pelangganText =
+          pelangganSelect.options[pelangganSelect.selectedIndex].textContent;
+        document.getElementById("summaryPelanggan").textContent = pelangganText;
+
+        const detailsDiv = document.getElementById("summaryDetails");
+        detailsDiv.innerHTML = "";
+
+        selectedProduk.forEach((p) => {
+          const div = document.createElement("div");
+          div.className = "summary-detail-item";
+          div.innerHTML = `
+                    <span>${p.nama} (${p.qty}x)</span>
+                    <span>Rp ${p.subtotal.toLocaleString("id-ID")}</span>
+                `;
+          detailsDiv.appendChild(div);
+        });
+
+        selectedLayanan.forEach((l) => {
+          const div = document.createElement("div");
+          div.className = "summary-detail-item";
+          div.innerHTML = `
+                    <span>${l.nama}</span>
+                    <span>Rp ${l.harga.toLocaleString("id-ID")}</span>
+                `;
+          detailsDiv.appendChild(div);
+        });
+      }
+
+      async function prosesTransaksi() {
+        const pelangganSelect = document.getElementById("pelanggan");
+        const pelangganId = pelangganSelect.value;
+
+        if (!pelangganId) {
+          alert("Pilih pelanggan terlebih dahulu");
+          return;
+        }
+
+        if (selectedProduk.length === 0 && selectedLayanan.length === 0) {
+          alert("Tambahkan minimal 1 produk atau layanan");
+          return;
+        }
+
+        if (!confirm("Proses transaksi ini?")) {
+          return;
+        }
+
+        const transaksiData = {
+          id_pelanggan: parseInt(pelangganId),
+          produk: selectedProduk.map((p) => ({
+            id_produk: p.id,
+            qty: p.qty,
+          })),
+          layanan: selectedLayanan.map((l) => ({
+            id_layanan: l.id,
+          })),
+        };
+
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch("http://localhost:8080/api/transaksi", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(transaksiData),
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            alert(
+              `Transaksi berhasil! ID: ${
+                data.id_transaksi
+              }\nTotal: Rp ${data.total.toLocaleString("id-ID")}`
+            );
+
+            // Reset form
+            selectedProduk = [];
+            selectedLayanan = [];
+            total = 0;
+            pelangganSelect.selectedIndex = 0;
+            updateProdukTable();
+            updateLayananTable();
+            updateTotal();
+            updateSummary();
+
+            // Reload produk (stok berubah)
+            await loadProduk();
+          } else {
+            alert(`Transaksi gagal: ${data.message}`);
+          }
+        } catch (error) {
+          console.error("Error processing transaction:", error);
+          alert("Terjadi kesalahan saat memproses transaksi");
+        }
+      }
+
+      // Update summary when pelanggan changes
+      document
+        .getElementById("pelanggan")
+        .addEventListener("change", updateSummary);
+    </script>
+  </body>
+</html>

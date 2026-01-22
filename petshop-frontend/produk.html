@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Produk - Petshop Management</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="sidebar">
+        <div class="logo">
+          <h2><i class="fas fa-paw"></i> Petshop</h2>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+            </li>
+            <li>
+              <a href="transaksi.html"
+                ><i class="fas fa-shopping-cart"></i> Transaksi</a
+              >
+            </li>
+            <li>
+              <a href="produk.html" class="active"
+                ><i class="fas fa-box"></i> Produk</a
+              >
+            </li>
+            <li>
+              <a href="layanan.html"
+                ><i class="fas fa-concierge-bell"></i> Layanan</a
+              >
+            </li>
+            <li>
+              <a href="pelanggan.html"
+                ><i class="fas fa-users"></i> Pelanggan</a
+              >
+            </li>
+            <li>
+              <a href="hewan.html"><i class="fas fa-dog"></i> Hewan</a>
+            </li>
+            <li>
+              <a href="laporan.html"
+                ><i class="fas fa-chart-bar"></i> Laporan</a
+              >
+            </li>
+            <li>
+              <a href="#" id="logoutBtn"
+                ><i class="fas fa-sign-out-alt"></i> Logout</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="main-content">
+        <header>
+          <div class="header-left">
+            <h1>Manajemen Produk</h1>
+          </div>
+          <div class="header-right">
+            <button class="btn btn-success" onclick="openAddProductModal()">
+              <i class="fas fa-plus"></i> Tambah Produk
+            </button>
+            <div class="user-info">
+              <span id="userRole">Admin</span>
+              <div class="avatar">
+                <i class="fas fa-user"></i>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="content-section">
+          <div class="table-actions">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                id="searchProduct"
+                placeholder="Cari produk..."
+                onkeyup="searchProducts()"
+              />
+            </div>
+            <div class="filter-options">
+              <select id="categoryFilter" onchange="filterProducts()">
+                <option value="">Semua Kategori</option>
+                <option value="Makanan">Makanan</option>
+                <option value="Aksesoris">Aksesoris</option>
+                <option value="Vitamin">Vitamin</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table id="productsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nama Produk</th>
+                  <th>Kategori</th>
+                  <th>Harga</th>
+                  <th>Stok</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Data akan diisi oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div id="productModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle">Tambah Produk Baru</h3>
+          <button class="close-modal" onclick="closeProductModal()">
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="productForm">
+            <input type="hidden" id="productId" />
+
+            <div class="form-group">
+              <label for="productName"
+                ><i class="fas fa-tag"></i> Nama Produk</label
+              >
+              <input type="text" id="productName" required />
+            </div>
+
+            <div class="form-group">
+              <label for="productCategory"
+                ><i class="fas fa-layer-group"></i> Kategori</label
+              >
+              <select id="productCategory" required>
+                <option value="">Pilih Kategori</option>
+                <option value="Makanan">Makanan</option>
+                <option value="Aksesoris">Aksesoris</option>
+                <option value="Vitamin">Vitamin</option>
+                <option value="Perawatan">Perawatan</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="productPrice"
+                  ><i class="fas fa-money-bill-wave"></i> Harga</label
+                >
+                <input type="number" id="productPrice" min="0" required />
+              </div>
+
+              <div class="form-group">
+                <label for="productStock"
+                  ><i class="fas fa-boxes"></i> Stok</label
+                >
+                <input type="number" id="productStock" min="0" required />
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeProductModal()">
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="saveProduct()">
+            Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+      checkLogin();
+      document.getElementById("userRole").textContent =
+        localStorage.getItem("role") || "User";
+
+      let products = [];
+
+      document.addEventListener("DOMContentLoaded", function () {
+        loadProducts();
+
+        // Logout button
+        document
+          .getElementById("logoutBtn")
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            localStorage.removeItem("token");
+            localStorage.removeItem("role");
+            window.location.href = "login.html";
+          });
+      });
+
+      async function loadProducts() {
+        try {
+          const data = await apiRequest("/produk");
+          products = data.data;
+          displayProducts(products);
+        } catch (error) {
+          showAlert("Gagal memuat data produk", "error");
+        }
+      }
+
+      function displayProducts(productsList) {
+        const tbody = document.querySelector("#productsTable tbody");
+        tbody.innerHTML = "";
+
+        productsList.forEach((product) => {
+          const row = tbody.insertRow();
+          const status =
+            product.stok > 10
+              ? '<span class="badge badge-success">Tersedia</span>'
+              : product.stok > 0
+              ? '<span class="badge badge-warning">Hampir Habis</span>'
+              : '<span class="badge badge-danger">Habis</span>';
+
+          row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td>${product.nama}</td>
+                    <td>${product.kategori}</td>
+                    <td>${formatCurrency(product.harga)}</td>
+                    <td>${product.stok}</td>
+                    <td>${status}</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-sm btn-primary" onclick="editProduct(${
+                          product.id
+                        })">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteProduct(${
+                          product.id
+                        })">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+        });
+      }
+
+      function searchProducts() {
+        const searchTerm = document
+          .getElementById("searchProduct")
+          .value.toLowerCase();
+        const filtered = products.filter(
+          (p) =>
+            p.nama.toLowerCase().includes(searchTerm) ||
+            p.kategori.toLowerCase().includes(searchTerm)
+        );
+        displayProducts(filtered);
+      }
+
+      function filterProducts() {
+        const category = document.getElementById("categoryFilter").value;
+        if (!category) {
+          displayProducts(products);
+          return;
+        }
+
+        const filtered = products.filter((p) => p.kategori === category);
+        displayProducts(filtered);
+      }
+
+      function openAddProductModal() {
+        document.getElementById("modalTitle").textContent =
+          "Tambah Produk Baru";
+        document.getElementById("productForm").reset();
+        document.getElementById("productId").value = "";
+        document.getElementById("productModal").style.display = "flex";
+      }
+
+      function editProduct(id) {
+        const product = products.find((p) => p.id === id);
+        if (!product) return;
+
+        document.getElementById("modalTitle").textContent = "Edit Produk";
+        document.getElementById("productId").value = product.id;
+        document.getElementById("productName").value = product.nama;
+        document.getElementById("productCategory").value = product.kategori;
+        document.getElementById("productPrice").value = product.harga;
+        document.getElementById("productStock").value = product.stok;
+
+        document.getElementById("productModal").style.display = "flex";
+      }
+
+      function closeProductModal() {
+        document.getElementById("productModal").style.display = "none";
+      }
+
+      async function saveProduct() {
+        const productData = {
+          nama: document.getElementById("productName").value,
+          kategori: document.getElementById("productCategory").value,
+          harga: parseFloat(document.getElementById("productPrice").value),
+          stok: parseInt(document.getElementById("productStock").value),
+        };
+
+        const productId = document.getElementById("productId").value;
+
+        try {
+          if (productId) {
+            // Update existing product
+            await apiRequest(`/produk/${productId}`, {
+              method: "PUT",
+              body: JSON.stringify(productData),
+            });
+            showAlert("Produk berhasil diperbarui", "success");
+          } else {
+            // Add new product
+            await apiRequest("/produk", {
+              method: "POST",
+              body: JSON.stringify(productData),
+            });
+            showAlert("Produk berhasil ditambahkan", "success");
+          }
+
+          closeProductModal();
+          await loadProducts();
+        } catch (error) {
+          showAlert(`Gagal menyimpan produk: ${error.message}`, "error");
+        }
+      }
+
+      async function deleteProduct(id) {
+        if (!confirm("Apakah Anda yakin ingin menghapus produk ini?")) {
+          return;
+        }
+
+        try {
+          await apiRequest(`/produk/${id}`, {
+            method: "DELETE",
+          });
+
+          showAlert("Produk berhasil dihapus", "success");
+          await loadProducts();
+        } catch (error) {
+          showAlert(`Gagal menghapus produk: ${error.message}`, "error");
+        }
+      }
+    </script>
+  </body>
+</html>

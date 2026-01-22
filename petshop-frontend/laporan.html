@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laporan - Petshop Management</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="sidebar">
+        <div class="logo">
+          <h2><i class="fas fa-paw"></i> Petshop</h2>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+            </li>
+            <li>
+              <a href="transaksi.html"
+                ><i class="fas fa-shopping-cart"></i> Transaksi</a
+              >
+            </li>
+            <li>
+              <a href="produk.html"><i class="fas fa-box"></i> Produk</a>
+            </li>
+            <li>
+              <a href="layanan.html"
+                ><i class="fas fa-concierge-bell"></i> Layanan</a
+              >
+            </li>
+            <li>
+              <a href="pelanggan.html"
+                ><i class="fas fa-users"></i> Pelanggan</a
+              >
+            </li>
+            <li>
+              <a href="hewan.html"><i class="fas fa-dog"></i> Hewan</a>
+            </li>
+            <li>
+              <a href="laporan.html" class="active"
+                ><i class="fas fa-chart-bar"></i> Laporan</a
+              >
+            </li>
+            <li>
+              <a href="#" id="logoutBtn"
+                ><i class="fas fa-sign-out-alt"></i> Logout</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="main-content">
+        <header>
+          <div class="header-left">
+            <h1>Laporan Transaksi</h1>
+          </div>
+          <div class="header-right">
+            <div class="user-info">
+              <span id="userRole">Admin</span>
+              <div class="avatar">
+                <i class="fas fa-user"></i>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="content-section">
+          <!-- Filter Section -->
+          <div class="filter-card">
+            <h3><i class="fas fa-filter"></i> Filter Laporan</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="dateFrom">Dari Tanggal</label>
+                <input type="date" id="dateFrom" />
+              </div>
+              <div class="form-group">
+                <label for="dateTo">Sampai Tanggal</label>
+                <input type="date" id="dateTo" />
+              </div>
+              <div class="form-group">
+                <button class="btn btn-primary" onclick="filterLaporan()">
+                  <i class="fas fa-filter"></i> Filter
+                </button>
+                <button class="btn btn-secondary" onclick="resetFilter()">
+                  <i class="fas fa-redo"></i> Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Summary -->
+          <div class="stats-summary">
+            <div class="stat-item">
+              <h4>Total Transaksi</h4>
+              <p id="totalTransaksi">0</p>
+            </div>
+            <div class="stat-item">
+              <h4>Total Pendapatan</h4>
+              <p id="totalPendapatan">Rp 0</p>
+            </div>
+            <div class="stat-item">
+              <h4>Rata-rata Transaksi</h4>
+              <p id="averageTransaction">Rp 0</p>
+            </div>
+          </div>
+
+          <!-- Data Table -->
+          <div class="table-container">
+            <table id="laporanTable">
+              <thead>
+                <tr>
+                  <th>ID Transaksi</th>
+                  <th>Pelanggan</th>
+                  <th>Kasir</th>
+                  <th>Tanggal</th>
+                  <th>Total</th>
+                  <th>Aktivitas</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Data akan diisi oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Export Button -->
+          <div class="export-section">
+            <button class="btn btn-success" onclick="exportToExcel()">
+              <i class="fas fa-file-excel"></i> Export ke Excel
+            </button>
+            <button class="btn btn-primary" onclick="printLaporan()">
+              <i class="fas fa-print"></i> Cetak Laporan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+      checkLogin();
+      document.getElementById("userRole").textContent =
+        localStorage.getItem("role") || "User";
+
+      // Cek role admin
+      const role = localStorage.getItem("role");
+      if (role !== "admin") {
+        alert("Hanya admin yang dapat mengakses halaman laporan");
+        window.location.href = "index.html";
+      }
+
+      let laporanData = [];
+
+      document.addEventListener("DOMContentLoaded", function () {
+        loadLaporan();
+
+        // Set default dates (last 30 days)
+        const today = new Date();
+        const lastMonth = new Date();
+        lastMonth.setDate(today.getDate() - 30);
+
+        document.getElementById("dateFrom").valueAsDate = lastMonth;
+        document.getElementById("dateTo").valueAsDate = today;
+
+        document
+          .getElementById("logoutBtn")
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            localStorage.removeItem("token");
+            localStorage.removeItem("role");
+            window.location.href = "login.html";
+          });
+      });
+
+      async function loadLaporan(from = "", to = "") {
+        try {
+          const token = localStorage.getItem("token");
+          let url = "http://localhost:8080/api/laporan/transaksi";
+
+          if (from && to) {
+            url += `?from=${from}&to=${to}`;
+          }
+
+          const response = await fetch(url, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            laporanData = data.data;
+            displayLaporan(laporanData);
+            updateStats(laporanData);
+          } else {
+            showAlert("Gagal memuat data laporan", "error");
+          }
+        } catch (error) {
+          console.error("Error loading laporan:", error);
+          showAlert("Gagal memuat laporan", "error");
+        }
+      }
+
+      function displayLaporan(data) {
+        const tbody = document.querySelector("#laporanTable tbody");
+        tbody.innerHTML = "";
+
+        data.forEach((item) => {
+          const row = tbody.insertRow();
+          row.innerHTML = `
+                    <td>${item.id_transaksi}</td>
+                    <td>${item.nama_pelanggan}</td>
+                    <td>${item.nama_kasir}</td>
+                    <td>${formatDate(item.tanggal)}</td>
+                    <td>${formatCurrency(item.total_harga)}</td>
+                    <td>${item.aktivitas || "-"}</td>
+                `;
+        });
+      }
+
+      function updateStats(data) {
+        const totalTransaksi = data.length;
+        const totalPendapatan = data.reduce(
+          (sum, item) => sum + item.total_harga,
+          0
+        );
+        const average =
+          totalTransaksi > 0 ? totalPendapatan / totalTransaksi : 0;
+
+        document.getElementById("totalTransaksi").textContent = totalTransaksi;
+        document.getElementById("totalPendapatan").textContent =
+          formatCurrency(totalPendapatan);
+        document.getElementById("averageTransaction").textContent =
+          formatCurrency(average);
+      }
+
+      function filterLaporan() {
+        const from = document.getElementById("dateFrom").value;
+        const to = document.getElementById("dateTo").value;
+
+        if (!from || !to) {
+          showAlert("Harap pilih tanggal mulai dan tanggal akhir", "error");
+          return;
+        }
+
+        if (new Date(from) > new Date(to)) {
+          showAlert(
+            "Tanggal mulai tidak boleh lebih besar dari tanggal akhir",
+            "error"
+          );
+          return;
+        }
+
+        loadLaporan(from, to);
+      }
+
+      function resetFilter() {
+        document.getElementById("dateFrom").value = "";
+        document.getElementById("dateTo").value = "";
+        loadLaporan();
+      }
+
+      function exportToExcel() {
+        // Simple export to CSV
+        let csv = "ID Transaksi,Pelanggan,Kasir,Tanggal,Total,Aktivitas\n";
+
+        laporanData.forEach((item) => {
+          csv += `"${item.id_transaksi}","${item.nama_pelanggan}","${
+            item.nama_kasir
+          }","${formatDate(item.tanggal)}","${item.total_harga}","${
+            item.aktivitas || ""
+          }"\n`;
+        });
+
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `laporan_transaksi_${
+          new Date().toISOString().split("T")[0]
+        }.csv`;
+        a.click();
+
+        showAlert("Laporan berhasil diunduh", "success");
+      }
+
+      function printLaporan() {
+        window.print();
+      }
+    </script>
+  </body>
+</html>

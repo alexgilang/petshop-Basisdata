@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hewan - Petshop Management</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="sidebar">
+        <div class="logo">
+          <h2><i class="fas fa-paw"></i> Petshop</h2>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a href="index.html"><i class="fas fa-home"></i> Dashboard</a>
+            </li>
+            <li>
+              <a href="transaksi.html"
+                ><i class="fas fa-shopping-cart"></i> Transaksi</a
+              >
+            </li>
+            <li>
+              <a href="produk.html"><i class="fas fa-box"></i> Produk</a>
+            </li>
+            <li>
+              <a href="layanan.html"
+                ><i class="fas fa-concierge-bell"></i> Layanan</a
+              >
+            </li>
+            <li>
+              <a href="pelanggan.html"
+                ><i class="fas fa-users"></i> Pelanggan</a
+              >
+            </li>
+            <li>
+              <a href="hewan.html" class="active"
+                ><i class="fas fa-dog"></i> Hewan</a
+              >
+            </li>
+            <li>
+              <a href="laporan.html"
+                ><i class="fas fa-chart-bar"></i> Laporan</a
+              >
+            </li>
+            <li>
+              <a href="#" id="logoutBtn"
+                ><i class="fas fa-sign-out-alt"></i> Logout</a
+              >
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="main-content">
+        <header>
+          <div class="header-left">
+            <h1>Manajemen Hewan</h1>
+          </div>
+          <div class="header-right">
+            <button class="btn btn-success" onclick="openAddModal()">
+              <i class="fas fa-plus"></i> Tambah Hewan
+            </button>
+            <div class="user-info">
+              <span id="userRole">Admin</span>
+              <div class="avatar">
+                <i class="fas fa-user"></i>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="content-section">
+          <div class="table-actions">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Cari hewan..."
+                onkeyup="searchData()"
+              />
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table id="dataTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nama Pemilik</th>
+                  <th>Jenis Hewan</th>
+                  <th>Ras</th>
+                  <th>Umur</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Data akan diisi oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal untuk Tambah/Edit -->
+    <div id="dataModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle">Tambah Hewan Baru</h3>
+          <button class="close-modal" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="dataForm">
+            <input type="hidden" id="dataId" />
+
+            <div class="form-group">
+              <label for="id_pelanggan"
+                ><i class="fas fa-user"></i> Pemilik</label
+              >
+              <select id="id_pelanggan" required>
+                <option value="">Pilih Pemilik</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="jenis_hewan"
+                ><i class="fas fa-paw"></i> Jenis Hewan</label
+              >
+              <select id="jenis_hewan" required>
+                <option value="">Pilih Jenis</option>
+                <option value="Kucing">Kucing</option>
+                <option value="Anjing">Anjing</option>
+                <option value="Kelinci">Kelinci</option>
+                <option value="Hamster">Hamster</option>
+                <option value="Burung">Burung</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ras"><i class="fas fa-dna"></i> Ras</label>
+              <input type="text" id="ras" required />
+            </div>
+
+            <div class="form-group">
+              <label for="umur"
+                ><i class="fas fa-birthday-cake"></i> Umur (tahun)</label
+              >
+              <input type="number" id="umur" min="0" max="50" required />
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal()">
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="saveData()">Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+      checkLogin();
+      document.getElementById("userRole").textContent =
+        localStorage.getItem("role") || "User";
+
+      let dataList = [];
+      let pelangganList = [];
+
+      document.addEventListener("DOMContentLoaded", async function () {
+        await loadPelanggan();
+        await loadData();
+
+        document
+          .getElementById("logoutBtn")
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            localStorage.removeItem("token");
+            localStorage.removeItem("role");
+            window.location.href = "login.html";
+          });
+      });
+
+      async function loadPelanggan() {
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch("http://localhost:8080/api/pelanggan", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            pelangganList = data.data;
+
+            const select = document.getElementById("id_pelanggan");
+            select.innerHTML = '<option value="">Pilih Pemilik</option>';
+            pelangganList.forEach((p) => {
+              const option = document.createElement("option");
+              option.value = p.id_pelanggan;
+              option.textContent = p.nama_pelanggan;
+              select.appendChild(option);
+            });
+          }
+        } catch (error) {
+          console.error("Error loading pelanggan:", error);
+        }
+      }
+
+      async function loadData() {
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch("http://localhost:8080/api/hewan", {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            dataList = data.data;
+            displayData(dataList);
+          } else {
+            showAlert("Gagal memuat data hewan", "error");
+          }
+        } catch (error) {
+          console.error("Error loading data:", error);
+          showAlert("Gagal memuat data", "error");
+        }
+      }
+
+      function displayData(list) {
+        const tbody = document.querySelector("#dataTable tbody");
+        tbody.innerHTML = "";
+
+        list.forEach((item) => {
+          const pemilik =
+            pelangganList.find((p) => p.id_pelanggan === item.id_pelanggan) ||
+            {};
+
+          const row = tbody.insertRow();
+          row.innerHTML = `
+                    <td>${item.id_hewan}</td>
+                    <td>${pemilik.nama_pelanggan || "Unknown"}</td>
+                    <td>${item.jenis_hewan}</td>
+                    <td>${item.ras}</td>
+                    <td>${item.umur} tahun</td>
+                    <td class="action-buttons">
+                        <button class="btn btn-sm btn-primary" onclick="editData(${
+                          item.id_hewan
+                        })">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteData(${
+                          item.id_hewan
+                        })">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+        });
+      }
+
+      function searchData() {
+        const searchTerm = document
+          .getElementById("searchInput")
+          .value.toLowerCase();
+        const filtered = dataList.filter(
+          (item) =>
+            item.jenis_hewan.toLowerCase().includes(searchTerm) ||
+            item.ras.toLowerCase().includes(searchTerm)
+        );
+        displayData(filtered);
+      }
+
+      function openAddModal() {
+        document.getElementById("modalTitle").textContent = "Tambah Hewan Baru";
+        document.getElementById("dataForm").reset();
+        document.getElementById("dataId").value = "";
+        document.getElementById("dataModal").style.display = "flex";
+      }
+
+      function editData(id) {
+        const item = dataList.find((p) => p.id_hewan === id);
+        if (!item) return;
+
+        document.getElementById("modalTitle").textContent = "Edit Hewan";
+        document.getElementById("dataId").value = item.id_hewan;
+        document.getElementById("id_pelanggan").value = item.id_pelanggan;
+        document.getElementById("jenis_hewan").value = item.jenis_hewan;
+        document.getElementById("ras").value = item.ras;
+        document.getElementById("umur").value = item.umur;
+
+        document.getElementById("dataModal").style.display = "flex";
+      }
+
+      function closeModal() {
+        document.getElementById("dataModal").style.display = "none";
+      }
+
+      async function saveData() {
+        const itemData = {
+          id_pelanggan: parseInt(document.getElementById("id_pelanggan").value),
+          jenis_hewan: document.getElementById("jenis_hewan").value,
+          ras: document.getElementById("ras").value,
+          umur: parseInt(document.getElementById("umur").value),
+        };
+
+        const itemId = document.getElementById("dataId").value;
+        const token = localStorage.getItem("token");
+
+        try {
+          let url = "http://localhost:8080/api/hewan";
+          let method = "POST";
+
+          if (itemId) {
+            url += `/${itemId}`;
+            method = "PUT";
+          }
+
+          const response = await fetch(url, {
+            method: method,
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(itemData),
+          });
+
+          if (response.ok) {
+            showAlert(
+              `Hewan berhasil ${itemId ? "diperbarui" : "ditambahkan"}`,
+              "success"
+            );
+            closeModal();
+            await loadData();
+          } else {
+            const error = await response.json();
+            throw new Error(error.message || error.error);
+          }
+        } catch (error) {
+          showAlert(`Gagal menyimpan: ${error.message}`, "error");
+        }
+      }
+
+      async function deleteData(id) {
+        if (!confirm("Apakah Anda yakin ingin menghapus data hewan ini?")) {
+          return;
+        }
+
+        try {
+          const token = localStorage.getItem("token");
+          const response = await fetch(
+            `http://localhost:8080/api/hewan/${id}`,
+            {
+              method: "DELETE",
+              headers: { Authorization: `Bearer ${token}` },
+            }
+          );
+
+          if (response.ok) {
+            showAlert("Hewan berhasil dihapus", "success");
+            await loadData();
+          } else {
+            const error = await response.json();
+            throw new Error(error.message || error.error);
+          }
+        } catch (error) {
+          showAlert(`Gagal menghapus: ${error.message}`, "error");
+        }
+      }
+    </script>
+  </body>
+</html>
